@@ -91,7 +91,7 @@ def parse_feed(body: bytes) -> Feed:
     root = _safe_xml(body)
     tag = root.tag.split("}")[-1]
     if tag == "rss" or tag == "RDF":
-        # RSS 1.0 (RDF; так публикуют BIS и Банк Канады): channel, item и их поля — в пространстве имён RSS 1.0
+        # RSS 1.0 (RDF; так публикуют некоторые центральные банки): channel, item и их поля — в пространстве имён RSS 1.0
         q = "{http://purl.org/rss/1.0/}" if tag == "RDF" else ""
         ch = root.find(f"{q}channel")
         items_el = (ch.findall("item") if ch is not None and not q else []) or root.findall(f"{q}item")

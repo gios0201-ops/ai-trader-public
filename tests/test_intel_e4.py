@@ -360,7 +360,7 @@ RSS10 = b"""<?xml version="1.0" encoding="utf-8"?>
 
 
 def test_parse_rss10_rdf():
-    """RSS 1.0 (BIS, Банк Канады): поля item в пространстве имён RSS 1.0; без <link> — адрес из rdf:about."""
+    """RSS 1.0 (формат некоторых центральных банков): поля item в пространстве имён RSS 1.0; без <link> — адрес из rdf:about."""
     f = parse.parse_feed(RSS10)
     assert f.title == "SYNTHETIC CB"
     assert [(i.id, i.url, i.title) for i in f.items] == [
@@ -370,7 +370,7 @@ def test_parse_rss10_rdf():
 
 
 def test_feed_accept_allows_any_type_last():
-    """Eurostat отвечает 406 без */*; подстановочный тип — с наименьшим весом."""
+    """Часть официальных сайтов отвечает 406 без */*; подстановочный тип — с наименьшим весом."""
     from aitrader.intel.connectors.web import FEED_ACCEPT
     parts = [p.strip() for p in FEED_ACCEPT.split(",")]
     assert parts[0] == "application/rss+xml" and parts[-1] == "*/*;q=0.1"

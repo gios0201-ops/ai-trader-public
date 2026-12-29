@@ -63,7 +63,7 @@ def test_not_modified_and_bad_payloads():
 @pytest.mark.parametrize("src,cik", [
     ({"locator": "CIK 9990002", "feed_url": None, "external_ref": None}, 9990002),
     ({"locator": None, "feed_url": "https://data.sec.gov/submissions/CIK0009990003.json", "external_ref": None}, 9990003),
-    ({"locator": None, "feed_url": None, "external_ref": "1336528"}, 1336528),
+    ({"locator": None, "feed_url": None, "external_ref": "9990004"}, 9990004),
 ])
 def test_cik_sources(src, cik):
     assert edgar.cik_of(src) == cik
@@ -71,7 +71,7 @@ def test_cik_sources(src, cik):
 
 def test_missing_cik_is_config_problem():
     with pytest.raises(ConfigProblem):
-        edgar.cik_of({"locator": "Pershing", "feed_url": None, "external_ref": None})
+        edgar.cik_of({"locator": "Synthetic Fund", "feed_url": None, "external_ref": None})
 
 
 def test_registered():

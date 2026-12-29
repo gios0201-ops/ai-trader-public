@@ -54,7 +54,7 @@ STATUS_RU = {"ok": "доступен", "not_modified": "без изменени�
 OK_STATES = ("ok", "not_modified")
 LONG_PAUSE = ("forbidden", "gone", "robots", "blocked", "bad_content", "too_large")
 # Ревизия опроса: увеличивается, когда меняется разбор ответа, — источники перечитываются один раз без ETag и без
-# ожидания прежнего срока (Dxxx: RSS 1.0 BIS/BoC получили 304 на ETag ответа, который прежний разбор не понял).
+# ожидания прежнего срока (Dxxx: ленты RSS 1.0 получили 304 на ETag ответа, который прежний разбор не понял).
 FETCH_REV = 2
 TARGET_KEY = "fetch_target:"
 

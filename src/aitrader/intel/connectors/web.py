@@ -26,7 +26,7 @@ from aitrader.intel.connectors.parse import (
 )
 from aitrader.intel.net import Fetcher
 
-# */* с низким весом: Eurostat отвечает 406 на Accept без него (проверено 29.12.2026)
+# */* с низким весом: часть официальных статистических сайтов отвечает 406 на Accept без него (проверено 29.12.2026)
 FEED_ACCEPT = "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.1"
 
 
