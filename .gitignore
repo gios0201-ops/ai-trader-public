@@ -1,0 +1,50 @@
+# секреты — никогда в git
+*.env
+.env*
+secrets*
+*.key
+*.pem
+# данные и артефакты
+/data/
+*.parquet
+*.duckdb
+*.db
+mlruns/
+# окружения
+.venv*/
+__pycache__/
+*.pyc
+node_modules/
+# исходники Nautilus для чтения (199 МБ)
+poc/nt-src/
+# образец переменных окружения без значений — в git
+!.env.example
+# кеши инструментов и временные файлы
+.pytest_cache/
+.ruff_cache/
+*.log
+*.tmp
+*.swp
+.DS_Store
+# архивы и дампы (рыночные данные и журналы — только вне git)
+*.zip
+*.tar
+*.tar.gz
+*.gz
+*.7z
+*.csv
+*.feather
+*.arrow
+*.pkl
+*.sqlite
+*.sqlite3
+*.dump
+# локальные настройки агентов
+.claude/settings.local.json
+
+# ATLAS Mini App (фронтенд)
+miniapp/node_modules/
+miniapp/dist/
+miniapp/test-results/
+miniapp/playwright-report/
+miniapp/e2e-shots/

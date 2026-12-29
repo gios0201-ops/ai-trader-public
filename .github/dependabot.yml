@@ -1,0 +1,8 @@
+# Обновления закреплённых по SHA GitHub Actions. Python-зависимости обновляются в закрытом проекте (uv.lock).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3

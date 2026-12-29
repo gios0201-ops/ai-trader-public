@@ -1,0 +1,88 @@
+name: CI
+
+# Публичная копия ai-trader-public. Только бесплатные стандартные GitHub-hosted runners, без секретов,
+# без доступа к серверу и к приватному репозиторию, без развёртывания. Данные — только синтетические.
+on:
+  pull_request:          # не pull_request_target: код из PR выполняется без секретов и с правами только на чтение
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: tests + ruff + invariants
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e   # v6
+        with:
+          version: "0.14.0"
+          enable-cache: false
+      - name: Install (lock must be current)
+        run: uv sync --locked --group dev --group telegram
+      - name: Ruff
+        run: uvx ruff@0.17.8 check src tests scripts/ci
+      - name: Pytest (offline, synthetic only)
+        run: uv run --no-sync python -m pytest -q -m "not network"
+      - name: Critical invariants
+        run: uv run --no-sync python scripts/ci/check_invariants.py
+
+  live-execution-block:
+    name: live execution block (NautilusTrader)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e   # v6
+        with:
+          version: "0.14.0"
+          enable-cache: false
+      - name: Safety test (sandbox / DEMO / TESTNET only, live keys rejected)
+        working-directory: poc/nautilus
+        run: |
+          uv venv -p 3.13 .venv
+          uv pip install -p .venv --require-hashes -r requirements-ci.txt   # версия и хэши закреплены
+          .venv/bin/python p6_test_safety.py
+
+  secrets:
+    name: secret scan (gitleaks, full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --log-opts="--all" --redact --no-banner --exit-code 1
+
+  dependencies:
+    name: dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e   # v6
+        with:
+          version: "0.14.0"
+          enable-cache: false
+      - name: pip-audit (main + dev + telegram) — blocking
+        run: |
+          uv export --frozen --group dev --group telegram --no-hashes --no-emit-project -o req.txt
+          uvx pip-audit==2.10.1 -r req.txt --progress-spinner off
